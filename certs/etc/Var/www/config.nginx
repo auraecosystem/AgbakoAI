@@ -1,0 +1,64 @@
+upstream php {
+        server unix:/var/run/php/php8.3-fpm.sock;
+}
+
+# Redirect all HTTP traffic to HTTPS
+server {
+        listen 80;
+        listen [::]:80;
+        server_name xxxxxxx;
+
+        return 301 https://$host$request_uri;
+}
+
+server {
+        listen 443 ssl http2;
+        listen [::]:443 ssl http2;
+        server_name xxxxxxx;
+
+        root /usr/share/nginx/xxxxx;
+        index index.php index.html;
+
+        access_log /var/log/nginx/access.log;
+        error_log  /var/log/nginx/error.log error;
+
+        # SSL Certificates (replace with your actual paths, e.g., Let's Encrypt)
+        ssl_certificate     /etc/letsencrypt/live/xxxxxxx/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/xxxxxxx/privkey.pem;
+        ssl_protocols       TLSv1.2 TLSv1.3;
+        ssl_ciphers         HIGH:!aNULL:!MD5;
+        ssl_prefer_server_ciphers on;
+
+        # Core Security Headers
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+        # Block hidden files (e.g., .env, .git, .htaccess)
+        location ~ /\.(?!well-known) {
+                deny all;
+        }
+
+        # Standard routing (Laravel / front-controller & WordPress compatible)
+        location / {
+                try_files $uri $uri/ /index.php?$args;
+        }
+
+        # Cache static assets
+        location ~* \.(?:css|js|jpg|jpeg|gif|png|webp|svg|ico|woff2?)$ {
+                expires 30d;
+                add_header Cache-Control "public, no-transform";
+                try_files $uri =404;
+        }
+
+        # Pass PHP scripts to PHP 8.3-FPM
+        location ~ \.php$ {
+                try_files $uri =404;
+                include fastcgi_params;
+                fastcgi_index index.php;
+                fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+                fastcgi_pass php;
+                fastcgi_read_timeout 60s;
+        }
+}
