@@ -2,7 +2,7 @@
 name = "agbakoai"
 version = "0.1.0"
 description = "Modular AI system adaptable across sectors"
-authors = ["Kubu Lee <web4application@gmail.com>"]
+authors = ["seriki walter yakub <kubulee.kl@gmail.com>"]
 license = "MIT"
 readme = "README.md"
 packages = [{ include = "app" }]
@@ -34,3 +34,20 @@ ignore = ["E501"]
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[www]
+user = nginx
+group = nginx
+listen = /run/php/php8.3-fpm.sock
+listen.owner = nginx
+listen.group = nginx
+listen.mode = 0660
+pm = dynamic
+; Example for ~1–2 GB free RAM at ~40 MB per worker:
+pm.max_children = 25
+pm.start_servers = 5
+pm.min_spare_servers = 3
+pm.max_spare_servers = 10
+pm.max_requests = 500
+; Optional: pass HTTPS state cleanly behind reverse proxies/CDNs
+env[HTTPS] = on
