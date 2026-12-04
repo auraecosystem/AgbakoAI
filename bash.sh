@@ -21,3 +21,5 @@ git status
 git add agbakoAI.py .gitignore requirements.txt  # add more files if needed
 git commit -m "Initial commit of AgbakoAI project files"
 git push origin main
+sudo systemctl status php8.3-fpm
+ls -la /run/php/php8.3-fpm.sock
