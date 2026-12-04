@@ -3,10 +3,6 @@ Paolucci and the Online Distributed Proofreading Team at
 http://www.pgdp.net.
 
 
-
-
-
-
 OPTICKS:
 
 OR, A
