@@ -15,7 +15,7 @@ func main() {
 
 	req, _ := http.NewRequest("PATCH", url, payload)
 
-	req.Header.Add("Authorization", "Basic QWV4YW1wbGUuY29tOk1BbmtpbmQ=")
+	req.Header.Add("Authorization", "Basic =")
 	req.Header.Add("Content-Type", "application/json")
 
 	res, _ := http.DefaultClient.Do(req)
