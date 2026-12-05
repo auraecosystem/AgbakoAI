@@ -1,17 +1,19 @@
-# Use official Python runtime as a base image
 FROM python:3.11-slim
 
-# Set working directory
-WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
 
-# Copy project files
-COPY . .
+WORKDIR /srv/agbakoai
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY agbakoai ./agbakoai
 
-# Install dependencies
-RUN pip install -r requirements.txt
+RUN useradd --system --create-home --uid 10001 appuser
+USER appuser
 
-# Expose port 5000
-EXPOSE 5000
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)" || exit 1
 
-# Start the application
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+CMD ["uvicorn", "agbakoai.app:app", "--host", "0.0.0.0", "--port", "8000"]

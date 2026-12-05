@@ -1,16 +1,19 @@
-name: AgbakoAI CI Pipeline
+name: AgbakoAI CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop, "reconstruction/**"]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
+
+permissions:
+  contents: read
 
 jobs:
-  lint-test:
-    name: Lint & Test (Python ${{ matrix.python-version }})
+  test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
@@ -21,27 +24,19 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]" ruff
+      - name: Lint
+        run: ruff check agbakoai tests
+      - name: Test
+        run: python -m pytest -q
 
-      - name: Install Poetry
-        run: pip install poetry
-
-      - name: Install dependencies
-        run: poetry install
-
-      - name: Lint with ruff
-        run: poetry run ruff app/
-
-      - name: Format check with black
-        run: poetry run black --check app/
-
-      - name: Run tests
-        run: poetry run pytest --cov=app tests/
-
-  docker:
-    name: Docker Build
+  container:
     runs-on: ubuntu-latest
-    needs: lint-test
-    if: github.ref == 'refs/heads/main'
+    needs: test
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
