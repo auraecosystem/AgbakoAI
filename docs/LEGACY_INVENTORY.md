@@ -6,7 +6,7 @@ This document records source-level observations from the original `main` branch.
 
 - `agbakoai/runtime.py`: explicit, in-process task registry. It exposes only decorated methods and supports synchronous and asynchronous handlers.
 - `agbakoai/app.py`: canonical FastAPI transport. Runtime routes are protected by the configured API key; production fails closed when the key is absent.
-- `agbakoai/providers/`: provider-neutral model request/response contract and explicit provider registry. This layer has no model vendor, network client, or heavyweight model dependency.
+- `agbakoai/providers/`: provider-neutral model request/response contract, explicit provider registry, and an optional HTTPX-backed WebLMLM gateway adapter. It does not bundle a model vendor SDK, model weights, or inference engine.
 - `LMLM` or another model runtime should be integrated through a provider implementation injected by application composition. The agent/application layer must not own model weights or inference engine lifecycle.
 
 ## Legacy components and migration disposition
@@ -39,6 +39,6 @@ This document records source-level observations from the original `main` branch.
 6. Keep model loading lazy and outside web-worker startup; expose health/readiness separately from model capability status.
 7. Do not delete datasets, model artifacts, frontend assets, or legacy services until consumers and retention requirements are verified.
 
-## Phase 2 completion boundary
+## Provider integration boundary
 
-The provider contract and registry establish a stable injection boundary. They do not implement inference, model downloads, remote calls, LMLM integration, tool execution, memory, or domain workflows. Those require dedicated adapters and capability-specific tests.
+`WebLMLMGatewayProvider` calls the documented WebLMLM gateway `POST /v1/responses` contract and exposes model/capability discovery. This is an HTTP gateway adapter, not direct LMLM-Core execution. The WebLMLM repository documents that its gateway forwards to a separately configured upstream provider and currently returns an empty model list until artifacts are registered. Streaming remains disabled until a stable event schema and cancellation contract are verified. Direct LMLM runtime integration, tool execution, memory, and domain workflows remain separate work.
