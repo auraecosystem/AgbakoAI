@@ -19,11 +19,11 @@ class AgentModule:
     """Base class that exposes only methods explicitly marked with ai_task."""
 
     def __init__(self) -> None:
-        self._tasks = {
-            name: getattr(self, name)
-            for name in dir(self)
-            if getattr(getattr(self, name), "__agbakoai_task__", False)
-        }
+        self._tasks: dict[str, TaskHandler] = {}
+        for name in dir(self):
+            handler = getattr(self, name)
+            if getattr(handler, "__agbakoai_task__", False):
+                self._tasks[name] = handler
 
     @property
     def tasks(self) -> tuple[str, ...]:
