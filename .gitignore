@@ -30,3 +30,11 @@ Thumbs.db
 *.tmp
 *.db
 .ipynb_checkpoints/
+
+# Local TLS material
+*.crt
+*.cer
+*.cert
+*.certs
+*.p12
+*.pfx
