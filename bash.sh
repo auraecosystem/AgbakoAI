@@ -1,3 +1,5 @@
+docker build -t agbakoai:local .
+docker run --rm -p 8000:8000 -e AGBAKOAI_ENV=production -e AGBAKOAI_API_KEY="$AGBAKOAI_API_KEY" agbakoai:local
 ./config.sh --url https://github.com/QUBUHUB-incs/AgbakoAI --token BH6MBWC5MQDJJEF7AG474WTIEKNEM
 curl -o actions-runner-linux-arm64-2.323.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.323.0/actions-runner-linux-arm64-2.323.0.tar.gz
 sudo mkdir -p /var/www/sites/myproject
