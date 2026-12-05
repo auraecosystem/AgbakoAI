@@ -21,15 +21,22 @@ def create_app(
     environment: str | None = None,
 ) -> FastAPI:
     runtime = registry or TaskRegistry()
-    configured_key = api_key if api_key is not None else os.getenv("AGBAKOAI_API_KEY")
-    runtime_environment = (environment or os.getenv("AGBAKOAI_ENV", "development")).lower()
+    configured_key = (
+        api_key if api_key is not None else os.getenv("AGBAKOAI_API_KEY")
+    )
+    runtime_environment = (
+        environment or os.getenv("AGBAKOAI_ENV", "development")
+    ).lower()
     app = FastAPI(title="AgbakoAI", version="0.2.0")
     app.state.task_registry = runtime
 
     async def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
         if not configured_key:
             if runtime_environment == "production":
-                raise HTTPException(status_code=503, detail="API authentication is not configured.")
+                raise HTTPException(
+                    status_code=503,
+                    detail="API authentication is not configured.",
+                )
             return
         if x_api_key is None or not hmac.compare_digest(x_api_key, configured_key):
             raise HTTPException(status_code=401, detail="Invalid API credentials.")
@@ -38,7 +45,11 @@ def create_app(
     async def health() -> dict[str, str]:
         return {"status": "ok", "service": "agbakoai"}
 
-    @app.get("/v1/industries", tags=["runtime"], dependencies=[Depends(require_api_key)])
+    @app.get(
+        "/v1/industries",
+        tags=["runtime"],
+        dependencies=[Depends(require_api_key)],
+    )
     async def industries() -> dict[str, list[str]]:
         return {"industries": list(runtime.industries())}
 
@@ -47,7 +58,11 @@ def create_app(
         tags=["runtime"],
         dependencies=[Depends(require_api_key)],
     )
-    async def run_task(industry: str, task: str, request: TaskRequest) -> dict[str, Any]:
+    async def run_task(
+        industry: str,
+        task: str,
+        request: TaskRequest,
+    ) -> dict[str, Any]:
         try:
             result = await runtime.run(industry, task, request.data)
             return {"industry": industry, "task": task, "result": result}
