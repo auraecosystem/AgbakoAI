@@ -1,46 +1,32 @@
-# Python bytecode files
-*.pyc
-*.pyo
+# Python
 __pycache__/
-
-# Virtual environment directories
-venv/
-env/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .venv/
-.env/
+venv/
 
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints/
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 
-# Distribution/Packaging
+# Build artifacts
 dist/
 build/
 *.egg-info/
 
-# IDEs and editors
+# Editors and operating systems
 .vscode/
 .idea/
-
-# MacOS
 .DS_Store
+Thumbs.db
 
-# Logs and temporary files
+# Runtime data and logs
 *.log
 *.tmp
-*.bak
-
-# Data files (if applicable)
-data/
-*.csv
-*.h5
 *.db
-
-# Pytest cache
-.cache/
-
-# Dependency directories (if you're using poetry or pipenv)
-Pipfile.lock
-poetry.lock
-
-# System-specific files
-Thumbs.db
+.ipynb_checkpoints/
