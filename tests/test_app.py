@@ -24,7 +24,9 @@ async def test_health_and_task_routes():
         health = await client.get("/health")
         assert health.status_code == 200
         assert health.json()["status"] == "ok"
-        response = await client.post("/v1/tasks/demo/echo", json={"data": {"x": 1}})
+        response = await client.post(
+            "/v1/tasks/demo/echo", json={"data": {"x": 1}}
+        )
         assert response.status_code == 200
         assert response.json()["result"] == {"x": 1}
 
@@ -40,6 +42,8 @@ async def test_production_requires_configured_authentication():
 async def test_configured_api_key_is_enforced():
     async with await make_client(create_app(api_key="test-secret")) as client:
         denied = await client.get("/v1/industries")
-        accepted = await client.get("/v1/industries", headers={"X-API-Key": "test-secret"})
+        accepted = await client.get(
+            "/v1/industries", headers={"X-API-Key": "test-secret"}
+        )
         assert denied.status_code == 401
         assert accepted.status_code == 200
