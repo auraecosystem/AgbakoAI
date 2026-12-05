@@ -1,59 +1,40 @@
-name: AgbakoAI CI Pipeline
+name: AgbakoAI CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop, "reconstruction/**"]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
+
+permissions:
+  contents: read
 
 jobs:
-  lint-test:
-    name: Lint & Test (Python ${{ matrix.python-version }})
+  test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]" ruff
+      - name: Lint
+        run: ruff check agbakoai tests
+      - name: Test
+        run: python -m pytest -q
 
-      - name: Install Poetry
-        run: pip install poetry
-
-      - name: Install dependencies
-        run: poetry install
-
-      - name: Lint with ruff
-        run: poetry run ruff app/
-
-      - name: Format check with black
-        run: poetry run black --check app/
-
-      - name: Run tests
-        run: poetry run pytest --cov=app tests/
-
-  docker:
-    name: Docker Build
+  container:
     runs-on: ubuntu-latest
-    needs: lint-test
-    if: github.ref == 'refs/heads/main'
+    needs: test
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build Docker image
-        run: docker build -t agbakoai:latest .
-
-      # Optional push to Docker Hub/GHCR
-      # - name: Log in to DockerHub
-      #   run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
-
-      # - name: Push Docker image
-      #   run: docker push agbakoai:latest
+      - name: Build container
+        run: docker build --tag agbakoai:ci .
